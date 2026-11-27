@@ -1,0 +1,24 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: wasm wheel
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: build
+        run: docker build . -f Containerfile -o dist
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pgweb
+          path: dist/*

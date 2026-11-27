@@ -1,0 +1,16 @@
+include LICENSE README.md
+include src/sdl_config_web.h src/webinput.c
+include src/pgweb/pgweb.js
+include src/pgweb/licenses/*.txt
+include vendor/pygame-ce/pyproject.toml
+graft vendor/pygame-ce/src_c
+graft vendor/pygame-ce/src_py
+graft vendor/SDL/include
+graft vendor/SDL/src
+graft vendor/SDL_image/include
+graft vendor/SDL_image/src
+include vendor/SDL_ttf/SDL_ttf.c vendor/SDL_ttf/SDL_ttf.h
+graft vendor/freetype/include
+graft vendor/freetype/src
+exclude src/base_web.c
+global-exclude *.pyc

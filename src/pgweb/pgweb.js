@@ -1,0 +1,141 @@
+(pyodide, canvas, width, height) => {
+  const audioContext = new AudioContext()
+  const masterGain = audioContext.createGain()
+  masterGain.connect(audioContext.destination)
+  addEventListener('keydown', () => audioContext.resume())
+  addEventListener('pointerdown', () => audioContext.resume())
+
+  const voices = new Set()
+
+  const stopVoice = (voice) => {
+    voice.done = true
+    voices.delete(voice)
+    if (voice.source) voice.source.stop()
+  }
+
+  globalThis.pgAudio = {
+    ctx: audioContext,
+
+    load: (bytes) => {
+      const sound = { buffer: null }
+      sound.ready = audioContext.decodeAudioData(bytes.slice().buffer).then((buffer) => (sound.buffer = buffer))
+      return sound
+    },
+
+    play: (sound, loops, volume, offset) => {
+      const gain = audioContext.createGain()
+      gain.gain.value = volume
+      gain.connect(masterGain)
+      const voice = { sound, gain, source: null, startTime: 0, done: false }
+      voices.add(voice)
+      sound.ready.then(() => {
+        if (voice.done) return
+        const source = audioContext.createBufferSource()
+        source.buffer = sound.buffer
+        source.loop = loops !== 0
+        source.connect(gain)
+        source.onended = () => {
+          voice.done = true
+          voices.delete(voice)
+        }
+        source.start(0, offset)
+        if (loops > 0) source.stop(audioContext.currentTime + sound.buffer.duration * (loops + 1) - offset)
+        voice.source = source
+        voice.startTime = audioContext.currentTime - offset
+      })
+      return voice
+    },
+
+    stop: stopVoice,
+    stopAll: () => [...voices].forEach(stopVoice),
+    volume: (voice, value) => (voice.gain.gain.value = value),
+    busy: (voice) => !voice.done,
+    any: () => voices.size > 0,
+    position: (voice) => (voice.source ? (audioContext.currentTime - voice.startTime) % voice.sound.buffer.duration : 0),
+    length: (sound) => (sound.buffer ? sound.buffer.duration : 0),
+  }
+
+  const KEY_DOWN = 1
+  const KEY_UP = 2
+  const TEXT = 3
+  const MOUSE_MOTION = 4
+  const MOUSE_DOWN = 5
+  const MOUSE_UP = 6
+  const MOUSE_WHEEL = 7
+
+  const scancodes = {
+    Enter: 40, Escape: 41, Backspace: 42, Tab: 43, Space: 44, Minus: 45, Equal: 46,
+    BracketLeft: 47, BracketRight: 48, Backslash: 49, Semicolon: 51, Quote: 52, Backquote: 53,
+    Comma: 54, Period: 55, Slash: 56, CapsLock: 57, PrintScreen: 70, ScrollLock: 71, Pause: 72,
+    Insert: 73, Home: 74, PageUp: 75, Delete: 76, End: 77, PageDown: 78,
+    ArrowRight: 79, ArrowLeft: 80, ArrowDown: 81, ArrowUp: 82, NumLock: 83,
+    NumpadDivide: 84, NumpadMultiply: 85, NumpadSubtract: 86, NumpadAdd: 87, NumpadEnter: 88,
+    Numpad0: 98, NumpadDecimal: 99,
+    ControlLeft: 224, ShiftLeft: 225, AltLeft: 226, MetaLeft: 227,
+    ControlRight: 228, ShiftRight: 229, AltRight: 230, MetaRight: 231,
+  }
+  for (let i = 0; i < 26; i++) scancodes['Key' + String.fromCharCode(65 + i)] = 4 + i
+  for (let i = 1; i < 10; i++) scancodes['Digit' + i] = 29 + i
+  scancodes.Digit0 = 39
+  for (let i = 1; i < 13; i++) scancodes['F' + i] = 57 + i
+  for (let i = 1; i < 10; i++) scancodes['Numpad' + i] = 88 + i
+
+  const mouseButtons = [1, 2, 3]
+
+  const webinput = pyodide.pyimport('pygame.webinput')
+  const queue = webinput.buffer()
+  const capacity = webinput.CAP
+
+  const push = (type, a, b = 0) => {
+    const view = queue.getBuffer('i32')
+    const events = view.data
+    const count = events[0]
+    if (count < capacity) {
+      events[1 + count * 3] = type
+      events[2 + count * 3] = a
+      events[3 + count * 3] = b
+      events[0] = count + 1
+    }
+    view.release()
+  }
+
+  const gamePosition = (event) => {
+    const rect = canvas.getBoundingClientRect()
+    const scale = Math.min(rect.width / width, rect.height / height)
+    const offsetX = (rect.width - width * scale) / 2
+    const offsetY = (rect.height - height * scale) / 2
+    const x = Math.floor((event.clientX - rect.left - offsetX) / scale)
+    const y = Math.floor((event.clientY - rect.top - offsetY) / scale)
+    return [x, y]
+  }
+
+  addEventListener('keydown', (event) => {
+    if (event.code.startsWith('Arrow') || event.code === 'Space' || event.code === 'Tab') event.preventDefault()
+    if (scancodes[event.code]) push(KEY_DOWN, scancodes[event.code])
+    if ([...event.key].length === 1 && !event.ctrlKey && !event.metaKey) push(TEXT, event.key.codePointAt(0))
+  })
+
+  addEventListener('keyup', (event) => {
+    if (scancodes[event.code]) push(KEY_UP, scancodes[event.code])
+  })
+
+  canvas.addEventListener('pointermove', (event) => {
+    push(MOUSE_MOTION, ...gamePosition(event))
+  })
+
+  canvas.addEventListener('pointerdown', (event) => {
+    push(MOUSE_MOTION, ...gamePosition(event))
+    push(MOUSE_DOWN, mouseButtons[event.button])
+  })
+
+  canvas.addEventListener('pointerup', (event) => {
+    push(MOUSE_UP, mouseButtons[event.button])
+  })
+
+  canvas.addEventListener('contextmenu', (event) => event.preventDefault())
+
+  canvas.addEventListener('wheel', (event) => {
+    event.preventDefault()
+    push(MOUSE_WHEEL, Math.sign(event.deltaX), -Math.sign(event.deltaY))
+  }, { passive: false })
+}

@@ -1,0 +1,22 @@
+name: release
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: sdist and wasm wheel
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: build
+        run: docker build . -f Containerfile -o dist
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pgweb-0.9.0
+          path: dist/*

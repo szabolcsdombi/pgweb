@@ -1,0 +1,5 @@
+.nvim
+build/
+dist/
+*.egg-info/
+src/base_web.c
