@@ -47,6 +47,9 @@ static void
 wi_pump_events(void)
 {
     SDL_Window *win = pg_GetDefaultWindow();
+    int width = 0;
+    int height = 0;
+    SDL_GetWindowSize(win, &width, &height);
     if (SDL_GetKeyboardFocus() != win) {
         SDL_SetKeyboardFocus(win);
     }
@@ -66,7 +69,7 @@ wi_pump_events(void)
                 wi_text(r[1]);
                 break;
             case WI_MOTION:
-                SDL_SendMouseMotion(win, 0, 0, r[1], r[2]);
+                SDL_SendMouseMotion(win, 0, 0, ((int64_t)r[1] * width) >> 16, ((int64_t)r[2] * height) >> 16);
                 break;
             case WI_BUTTONDOWN:
                 SDL_SendMouseButton(win, 0, SDL_PRESSED, r[1]);

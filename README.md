@@ -8,14 +8,13 @@ No window and no OpenGL from pygame: you present the surfaces yourself, for exam
 
 ```js
 const pyodide = await loadPyodide()
-await pyodide.loadPackage(['pgweb-0.9.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl'])
+await pyodide.loadPackage(['pgweb-0.9.1-cp314-cp314-pyemscripten_2026_0_wasm32.whl'])
 
 const pgweb = pyodide.pyimport('pgweb')
-eval(pgweb._extern_js)(pyodide, canvas, 320, 240)
+eval(pgweb._extern_js)(pyodide, canvas)
 ```
 
 Call it before `import pygame`.
-The last two arguments are the size the mouse positions map to.
 
 ## Build
 
@@ -25,6 +24,14 @@ podman build . -o dist
 ```
 
 `dist/` gets the sdist and the wasm wheel.
+
+## Examples
+
+```sh
+podman build . -f docs/Containerfile -t pgweb-docs && podman run --rm -p 8000:80 pgweb-docs
+```
+
+Builds the wheel from this checkout and serves `examples/` at http://localhost:8000/.
 
 ## License
 

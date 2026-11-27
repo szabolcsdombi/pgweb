@@ -1,0 +1,13 @@
+FROM docker.io/library/python:3.14 AS wheel
+RUN pip install --no-cache-dir pyodide-build build
+RUN pyodide xbuildenv install 314.0.3 && pyodide xbuildenv install-emscripten
+COPY . /src
+WORKDIR /src
+RUN pyodide build -o /wheel && cd /wheel && ls *.whl > wheels.txt
+
+FROM docker.io/library/nginx
+COPY --from=wheel /wheel /usr/share/nginx/html
+COPY docs/index.html /usr/share/nginx/html/index.html
+COPY examples /usr/share/nginx/html/examples
+
+# podman build . -f docs/Containerfile -t pgweb-docs && podman run --rm -p 8000:80 pgweb-docs

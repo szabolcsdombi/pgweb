@@ -1,4 +1,4 @@
-(pyodide, canvas, width, height) => {
+(pyodide, canvas) => {
   const audioContext = new AudioContext()
   const masterGain = audioContext.createGain()
   masterGain.connect(audioContext.destination)
@@ -99,14 +99,14 @@
     view.release()
   }
 
-  const gamePosition = (event) => {
+  const canvasPosition = (event) => {
     const rect = canvas.getBoundingClientRect()
-    const scale = Math.min(rect.width / width, rect.height / height)
-    const offsetX = (rect.width - width * scale) / 2
-    const offsetY = (rect.height - height * scale) / 2
-    const x = Math.floor((event.clientX - rect.left - offsetX) / scale)
-    const y = Math.floor((event.clientY - rect.top - offsetY) / scale)
-    return [x, y]
+    const scale = Math.min(rect.width / canvas.width, rect.height / canvas.height)
+    const offsetX = (rect.width - canvas.width * scale) / 2
+    const offsetY = (rect.height - canvas.height * scale) / 2
+    const x = (event.clientX - rect.left - offsetX) / (canvas.width * scale)
+    const y = (event.clientY - rect.top - offsetY) / (canvas.height * scale)
+    return [Math.round(x * 65536), Math.round(y * 65536)]
   }
 
   addEventListener('keydown', (event) => {
@@ -120,11 +120,11 @@
   })
 
   canvas.addEventListener('pointermove', (event) => {
-    push(MOUSE_MOTION, ...gamePosition(event))
+    push(MOUSE_MOTION, ...canvasPosition(event))
   })
 
   canvas.addEventListener('pointerdown', (event) => {
-    push(MOUSE_MOTION, ...gamePosition(event))
+    push(MOUSE_MOTION, ...canvasPosition(event))
     push(MOUSE_DOWN, mouseButtons[event.button])
   })
 
