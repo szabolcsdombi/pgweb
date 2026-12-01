@@ -1,0 +1,10 @@
+version: 2
+
+build:
+  os: ubuntu-lts-latest
+  tools:
+    python: "3.14"
+  commands:
+    - python -m pip install -r docs/requirements.txt
+    - python -m sphinx -E -b html docs $READTHEDOCS_OUTPUT/html
+    - cp -r examples $READTHEDOCS_OUTPUT/html/examples

@@ -3,3 +3,4 @@ build/
 dist/
 *.egg-info/
 src/base_web.c
+docs/_build/
