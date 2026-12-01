@@ -145,6 +145,9 @@ The docs install the released pgweb with micropip and build with:
 License
 =======
 
-pgweb is licensed under the LGPL-2.1.
-The wheel bundles pygame-ce (LGPL-2.1), SDL, SDL_image and SDL_ttf (zlib) and FreeType (FTL), their license texts are installed in ``pgweb/licenses``.
-Games that load pgweb can use any license.
+- pgweb: LGPL-2.1
+- pygame-ce: LGPL-2.1
+- SDL, SDL_image, SDL_ttf: zlib
+- FreeType: FTL
+
+The license texts are installed with the wheel in ``pgweb/licenses``.
