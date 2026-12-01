@@ -119,17 +119,32 @@
     if (scancodes[event.code]) push(KEY_UP, scancodes[event.code])
   })
 
+  canvas.style.touchAction = 'none'
+  canvas.style.userSelect = 'none'
+  canvas.style.webkitUserSelect = 'none'
+  canvas.style.webkitTouchCallout = 'none'
+
   canvas.addEventListener('pointermove', (event) => {
+    if (!event.isPrimary) return
     push(MOUSE_MOTION, ...canvasPosition(event))
   })
 
   canvas.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary) return
+    canvas.setPointerCapture(event.pointerId)
     push(MOUSE_MOTION, ...canvasPosition(event))
     push(MOUSE_DOWN, mouseButtons[event.button])
   })
 
   canvas.addEventListener('pointerup', (event) => {
+    if (!event.isPrimary) return
+    push(MOUSE_MOTION, ...canvasPosition(event))
     push(MOUSE_UP, mouseButtons[event.button])
+  })
+
+  canvas.addEventListener('pointercancel', (event) => {
+    if (!event.isPrimary) return
+    push(MOUSE_UP, 1)
   })
 
   canvas.addEventListener('contextmenu', (event) => event.preventDefault())
