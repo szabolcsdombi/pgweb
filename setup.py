@@ -46,6 +46,8 @@ BASE_C_PATCHES = [
     ('    load_submodule("pygame", PyInit_pg_mixer(), "mixer");\n', ''),
     ('    load_submodule("pygame.mixer", PyInit_mixer_music(), "music");\n', ''),
     ('#include "mixer.c"\n', ''),
+    ('#include "display.c"\n', '#include "display_web.c"\n'),
+    ('#include "time.c"\n', '#include "time_web.c"\n'),
     ('#include "music.c"\n', ''),
     (
         '#include "event.c"\n',
@@ -71,6 +73,37 @@ BASE_C_PATCHES = [
         '    load_submodule("pygame", PyInit_webinput(), "webinput");\n',
     ),
 ]
+
+
+DISPLAY_C_PATCHES = [
+    ('    if (flag == -1) { /*an undefined/unsupported val, ignore*/\n', '    if (1) {\n'),
+    (
+        '                                     &flags, &depth, &display, &vsync)) {\n        return NULL;\n    }\n',
+        '                                     &flags, &depth, &display, &vsync)) {\n        return NULL;\n    }\n'
+        '    flags &= ~PGS_OPENGL;\n'
+        '    vsync = 0;\n',
+    ),
+]
+
+TIME_C_PATCHES = [
+    (
+        '    if (!PyArg_ParseTuple(arg, "|f", &framerate)) {\n        return NULL;\n    }\n',
+        '    if (!PyArg_ParseTuple(arg, "|f", &framerate)) {\n        return NULL;\n    }\n'
+        '    if (framerate) {\n'
+        '        return RAISE(PyExc_RuntimeError, "Clock.tick(framerate) would block the browser, '
+        'call tick() without a framerate and let requestAnimationFrame pace the frames, '
+        'see https://github.com/szabolcsdombi/pgweb#porting");\n'
+        '    }\n',
+    ),
+]
+
+
+def write_patched(name, patches):
+    source = open(f'{PGCE}/src_c/{name}.c').read()
+    for old, new in patches:
+        assert source.count(old) == 1, f'upstream {name}.c changed: {old!r}'
+        source = source.replace(old, new)
+    open(f'src/{name}_web.c', 'w').write(source)
 
 
 def write_base_c():
@@ -99,6 +132,8 @@ package_data = {'pgweb': ['pgweb.js', 'licenses/*.txt']}
 
 if wasm:
     write_base_c()
+    write_patched('display', DISPLAY_C_PATCHES)
+    write_patched('time', TIME_C_PATCHES)
     sources = ['src/base_web.c', f'{PGCE}/src_c/bitmask.c', f'{PGCE}/src_c/rotozoom.c', f'{PGCE}/src_c/SDL_gfx/SDL_gfxPrimitives.c']
     sources += [f for d in SDL_DIRS for f in sorted(glob.glob(f'{SDL}/src/{d}/*.c'))]
     sources += [f'{SDL_IMAGE}/src/{f}' for f in SDL_IMAGE_SOURCES]

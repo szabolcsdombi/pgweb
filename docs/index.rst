@@ -95,11 +95,32 @@ Frame loop
 The browser owns the frame loop, a ``while True:`` loop freezes the page.
 Put one frame in a function and call it from ``requestAnimationFrame``, as the demo does.
 
+.. code:: py
+
+    def frame():
+        for event in pygame.event.get():
+            ...
+        dt = clock.tick() / 1000.0
+        ...
+
+.. code:: js
+
+    const frame = pyodide.globals.get('frame')
+    const loop = () => {
+        frame()
+        requestAnimationFrame(loop)
+    }
+    requestAnimationFrame(loop)
+
+- ``clock.tick()`` without a framerate works, ``clock.tick(60)`` raises because waiting would block the browser.
+- ``set_mode`` ignores ``OPENGL`` and ``vsync``, ``gl_set_attribute`` does nothing, so desktop OpenGL code runs unchanged. The OpenGL context comes from the canvas.
+
 Input
 =====
 
 Keyboard, text, mouse buttons, motion and the wheel come from the canvas as regular pygame events.
 Mouse positions follow the ``set_mode`` size, whatever size the canvas is shown at.
+Touch drives the mouse with the first finger, the canvas does not scroll or zoom the page.
 
 Audio
 =====

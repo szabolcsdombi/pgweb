@@ -12,5 +12,5 @@ graft vendor/SDL_image/src
 include vendor/SDL_ttf/SDL_ttf.c vendor/SDL_ttf/SDL_ttf.h
 graft vendor/freetype/include
 graft vendor/freetype/src
-exclude src/base_web.c
+exclude src/base_web.c src/display_web.c src/time_web.c
 global-exclude *.pyc

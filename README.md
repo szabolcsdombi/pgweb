@@ -20,6 +20,31 @@ eval(pgweb._extern_js)(pyodide, canvas)
 
 Call it before `import pygame`.
 
+## Porting
+
+The browser owns the frame loop. A `while running:` loop freezes the page, run one frame per `requestAnimationFrame` instead:
+
+```py
+def frame():
+    for event in pygame.event.get():
+        ...
+    dt = clock.tick() / 1000.0
+    ...
+```
+
+```js
+const frame = pyodide.globals.get('frame')
+const loop = () => {
+  frame()
+  requestAnimationFrame(loop)
+}
+requestAnimationFrame(loop)
+```
+
+- `clock.tick()` without a framerate works, `clock.tick(60)` raises because waiting would block the browser.
+- `set_mode` ignores `OPENGL` and `vsync`, `gl_set_attribute` does nothing. Get the OpenGL context from the canvas, for example with moderngl.
+- Touch drives the mouse with the first finger.
+
 ## Build
 
 ```sh

@@ -3,4 +3,6 @@ build/
 dist/
 *.egg-info/
 src/base_web.c
+src/display_web.c
+src/time_web.c
 docs/_build/
