@@ -18,5 +18,5 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: pgweb-0.9.1
+          name: pgweb-0.9.2
           path: dist/*

@@ -12,7 +12,7 @@ Meant to be used until pygame-ce itself installs with micropip on Pyodide.
 ```js
 const pyodide = await loadPyodide()
 await pyodide.loadPackage('micropip')
-await pyodide.pyimport('micropip').install('pgweb==0.9.1')
+await pyodide.pyimport('micropip').install('pgweb==0.9.2')
 
 const pgweb = pyodide.pyimport('pgweb')
 eval(pgweb._extern_js)(pyodide, canvas)

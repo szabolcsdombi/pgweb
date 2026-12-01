@@ -168,7 +168,7 @@ if wasm:
 
 setup(
     name='pgweb',
-    version='0.9.1',
+    version='0.9.2',
     description='pygame-ce surfaces, draw, transform, image, font, input and mixer for pyodide',
     long_description=open('README.md').read(),
     long_description_content_type='text/markdown',

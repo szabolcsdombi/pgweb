@@ -1,6 +1,6 @@
 project = 'pgweb'
 author = 'Szabolcs Dombi'
-release = '0.9.1'
+release = '0.9.2'
 copyright = '2026, Szabolcs Dombi'
 
 extensions = []

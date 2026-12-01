@@ -9,7 +9,7 @@ It is meant to be used until pygame-ce itself installs with micropip on Pyodide.
 
 .. code:: js
 
-    await pyodide.pyimport('micropip').install('pgweb==0.9.1')
+    await pyodide.pyimport('micropip').install('pgweb==0.9.2')
 
 - Surfaces, draw, transform, image, font, freetype, mask, sprite, event, key, mouse and a WebAudio mixer.
 - The pygame-ce API, see the `pygame-ce docs <https://pyga.me/docs/>`_.
@@ -35,7 +35,7 @@ A pygame surface drawn every frame and shown with moderngl and WebGL2. Arrows mo
             const { loadPyodide } = await import('https://cdn.jsdelivr.net/pyodide/v314.0.3/full/pyodide.mjs');
             const pyodide = await loadPyodide();
             await pyodide.loadPackage('micropip');
-            await pyodide.pyimport('micropip').install(['pgweb==0.9.1', 'moderngl==6.0.1b2']);
+            await pyodide.pyimport('micropip').install(['pgweb==0.9.2', 'moderngl==6.0.1b2']);
 
             const canvas = document.getElementById('demo');
             eval(pyodide.pyimport('pgweb')._extern_js)(pyodide, canvas);
@@ -84,7 +84,7 @@ Load pgweb before ``import pygame``, it needs the canvas for input.
 
     const pyodide = await loadPyodide()
     await pyodide.loadPackage('micropip')
-    await pyodide.pyimport('micropip').install('pgweb==0.9.1')
+    await pyodide.pyimport('micropip').install('pgweb==0.9.2')
 
     const pgweb = pyodide.pyimport('pgweb')
     eval(pgweb._extern_js)(pyodide, canvas)
