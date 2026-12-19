@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.3
 
 - Relative mouse mode: `pygame.mouse.set_relative_mode(True)` locks the pointer on the next click and sends relative motion.
 - Named keys follow `event.key`, remapped keys like caps lock as escape arrive as the remapped key.
