@@ -1,8 +1,10 @@
 #define WI_CAP 256
 
-enum { WI_KEYDOWN = 1, WI_KEYUP, WI_TEXT, WI_MOTION, WI_BUTTONDOWN, WI_BUTTONUP, WI_WHEEL };
+enum { WI_KEYDOWN = 1, WI_KEYUP, WI_TEXT, WI_MOTION, WI_BUTTONDOWN, WI_BUTTONUP, WI_WHEEL, WI_RELMOTION };
 
 static int32_t wi_buf[1 + WI_CAP * 3];
+
+extern int wi_relative_mode;
 
 extern void SDL_SetKeyboardFocus(SDL_Window *window);
 extern void SDL_SetMouseFocus(SDL_Window *window);
@@ -43,6 +45,12 @@ wi_buffer(PyObject *self, PyObject *_null)
     return PyMemoryView_FromMemory((char *)wi_buf, sizeof(wi_buf), PyBUF_WRITE);
 }
 
+static PyObject *
+wi_state(PyObject *self, PyObject *_null)
+{
+    return PyMemoryView_FromMemory((char *)&wi_relative_mode, sizeof(wi_relative_mode), PyBUF_READ);
+}
+
 static void
 wi_pump_events(void)
 {
@@ -71,6 +79,9 @@ wi_pump_events(void)
             case WI_MOTION:
                 SDL_SendMouseMotion(win, 0, 0, ((int64_t)r[1] * width) >> 16, ((int64_t)r[2] * height) >> 16);
                 break;
+            case WI_RELMOTION:
+                SDL_SendMouseMotion(win, 0, 1, r[1], r[2]);
+                break;
             case WI_BUTTONDOWN:
                 SDL_SendMouseButton(win, 0, SDL_PRESSED, r[1]);
                 break;
@@ -87,6 +98,7 @@ wi_pump_events(void)
 
 static PyMethodDef wi_methods[] = {
     {"buffer", wi_buffer, METH_NOARGS, NULL},
+    {"state", wi_state, METH_NOARGS, NULL},
     {NULL, NULL, 0, NULL}};
 
 PyMODINIT_FUNC

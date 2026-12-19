@@ -62,6 +62,7 @@
   const MOUSE_DOWN = 5
   const MOUSE_UP = 6
   const MOUSE_WHEEL = 7
+  const MOUSE_RELATIVE = 8
 
   const scancodes = {
     Enter: 40, Escape: 41, Backspace: 42, Tab: 43, Space: 44, Minus: 45, Equal: 46,
@@ -84,7 +85,19 @@
 
   const webinput = pyodide.pyimport('pygame.webinput')
   const queue = webinput.buffer()
+  const state = webinput.state()
   const capacity = webinput.CAP
+
+  const relativeMode = () => {
+    const view = state.getBuffer('i32')
+    const enabled = view.data[0] !== 0
+    view.release()
+    return enabled
+  }
+
+  const locked = () => document.pointerLockElement === canvas
+  let restX = 0
+  let restY = 0
 
   const push = (type, a, b = 0) => {
     const view = queue.getBuffer('i32')
@@ -109,15 +122,31 @@
     return [Math.round(x * 65536), Math.round(y * 65536)]
   }
 
+  const held = new Map()
+
   addEventListener('keydown', (event) => {
     if (event.code.startsWith('Arrow') || event.code === 'Space' || event.code === 'Tab') event.preventDefault()
-    if (scancodes[event.code]) push(KEY_DOWN, scancodes[event.code])
+    const scancode = scancodes[event.key] || scancodes[event.code]
+    if (scancode) {
+      held.set(event.code, scancode)
+      push(KEY_DOWN, scancode)
+    }
     if ([...event.key].length === 1 && !event.ctrlKey && !event.metaKey) push(TEXT, event.key.codePointAt(0))
   })
 
   addEventListener('keyup', (event) => {
-    if (scancodes[event.code]) push(KEY_UP, scancodes[event.code])
+    const scancode = held.get(event.code) || scancodes[event.key] || scancodes[event.code]
+    held.delete(event.code)
+    if (scancode) push(KEY_UP, scancode)
   })
+
+  const releaseKeys = () => {
+    held.forEach((scancode) => push(KEY_UP, scancode))
+    held.clear()
+  }
+
+  addEventListener('blur', releaseKeys)
+  document.addEventListener('visibilitychange', releaseKeys)
 
   canvas.style.touchAction = 'none'
   canvas.style.userSelect = 'none'
@@ -126,19 +155,35 @@
 
   canvas.addEventListener('pointermove', (event) => {
     if (!event.isPrimary) return
-    push(MOUSE_MOTION, ...canvasPosition(event))
+    if (!relativeMode()) {
+      if (locked()) document.exitPointerLock()
+      push(MOUSE_MOTION, ...canvasPosition(event))
+      return
+    }
+    if (!locked()) return
+    restX += event.movementX
+    restY += event.movementY
+    const dx = Math.trunc(restX)
+    const dy = Math.trunc(restY)
+    restX -= dx
+    restY -= dy
+    if (dx || dy) push(MOUSE_RELATIVE, dx, dy)
   })
 
   canvas.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary) return
-    canvas.setPointerCapture(event.pointerId)
-    push(MOUSE_MOTION, ...canvasPosition(event))
+    if (relativeMode() && !locked()) {
+      canvas.requestPointerLock()
+      return
+    }
+    if (!locked()) canvas.setPointerCapture(event.pointerId)
+    if (!relativeMode()) push(MOUSE_MOTION, ...canvasPosition(event))
     push(MOUSE_DOWN, mouseButtons[event.button])
   })
 
   canvas.addEventListener('pointerup', (event) => {
     if (!event.isPrimary) return
-    push(MOUSE_MOTION, ...canvasPosition(event))
+    if (!relativeMode()) push(MOUSE_MOTION, ...canvasPosition(event))
     push(MOUSE_UP, mouseButtons[event.button])
   })
 

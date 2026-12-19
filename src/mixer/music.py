@@ -5,6 +5,7 @@ _v = None
 _vol = 1.0
 _loops = 0
 _paused_at = 0.0
+_paused = False
 
 
 def load(file, namehint=""):
@@ -27,14 +28,20 @@ def play(loops=0, start=0.0, fade_ms=0):
 
 
 def rewind():
-    play(_loops)
+    global _paused_at
+    if _paused:
+        _paused_at = 0.0
+        return
+    if get_busy():
+        play(_loops)
 
 
 def stop():
-    global _v
+    global _v, _paused
     if _v is not None:
         _a.stop(_v)
     _v = None
+    _paused = False
 
 
 def fadeout(time):
@@ -42,13 +49,19 @@ def fadeout(time):
 
 
 def pause():
-    global _paused_at
+    global _paused_at, _paused
+    if not get_busy():
+        return
     _paused_at = _a.position(_v)
     stop()
+    _paused = True
 
 
 def unpause():
-    global _v
+    global _v, _paused
+    if not _paused:
+        return
+    _paused = False
     _v = _a.play(_s, _loops, _vol, _paused_at)
 
 

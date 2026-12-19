@@ -122,6 +122,10 @@ Keyboard, text, mouse buttons, motion and the wheel come from the canvas as regu
 Mouse positions follow the ``set_mode`` size, whatever size the canvas is shown at.
 Touch drives the mouse with the first finger, the canvas does not scroll or zoom the page.
 
+``pygame.mouse.set_relative_mode(True)`` locks the pointer on the next click, the locking click is not sent to the game.
+While locked, ``MOUSEMOTION`` events carry ``rel`` and ``pygame.mouse.get_rel()`` works as on desktop.
+Esc releases the lock in every browser, the next click locks again. ``set_relative_mode(False)`` releases it.
+
 Audio
 =====
 

@@ -50,6 +50,13 @@ BASE_C_PATCHES = [
     ('#include "time.c"\n', '#include "time_web.c"\n'),
     ('#include "music.c"\n', ''),
     (
+        '#include "mouse.c"\n',
+        'void\nwi_init_mouse(void);\n'
+        '#define SDL_SetRelativeMouseMode(enabled) (wi_init_mouse(), SDL_SetRelativeMouseMode(enabled))\n'
+        '#include "mouse.c"\n'
+        '#undef SDL_SetRelativeMouseMode\n',
+    ),
+    (
         '#include "event.c"\n',
         'static void\nwi_pump_events(void);\n'
         '#define SDL_PumpEvents() (SDL_PumpEvents(), wi_pump_events())\n'
@@ -134,7 +141,7 @@ if wasm:
     write_base_c()
     write_patched('display', DISPLAY_C_PATCHES)
     write_patched('time', TIME_C_PATCHES)
-    sources = ['src/base_web.c', f'{PGCE}/src_c/bitmask.c', f'{PGCE}/src_c/rotozoom.c', f'{PGCE}/src_c/SDL_gfx/SDL_gfxPrimitives.c']
+    sources = ['src/base_web.c', 'src/webmouse.c', f'{PGCE}/src_c/bitmask.c', f'{PGCE}/src_c/rotozoom.c', f'{PGCE}/src_c/SDL_gfx/SDL_gfxPrimitives.c']
     sources += [f for d in SDL_DIRS for f in sorted(glob.glob(f'{SDL}/src/{d}/*.c'))]
     sources += [f'{SDL_IMAGE}/src/{f}' for f in SDL_IMAGE_SOURCES]
     sources += [f'{SDL_TTF}/SDL_ttf.c']

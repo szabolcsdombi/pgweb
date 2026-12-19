@@ -44,6 +44,7 @@ requestAnimationFrame(loop)
 - `clock.tick()` without a framerate works, `clock.tick(60)` raises because waiting would block the browser.
 - `set_mode` ignores `OPENGL` and `vsync`, `gl_set_attribute` does nothing. Get the OpenGL context from the canvas, for example with moderngl.
 - Touch drives the mouse with the first finger.
+- `pygame.mouse.set_relative_mode(True)` locks the pointer on the next click, motion events carry `rel`. Esc releases the lock, the next click locks again. The locking click is not sent to the game.
 
 ## Build
 
